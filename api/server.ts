@@ -1,17 +1,19 @@
 import express from 'express';
 
+import pool from './database.ts';
+
 import invoiceRouter from './routes/invoice.route.ts';
 
 const app = express();
 
-app.get('/api/health', (_req, res) =>
+app.get('/api/health', async (_req, res) => {
+  const connect = await pool.query('SELECT version();');
+
   res.status(200).json({
-    success: {
-      status: 200,
-      message: 'Servidor em execução.'
-    }
+    server: 'Server is running.',
+    database: connect.rows[0].version ? 'Database available.' : 'Database unavailable.'
   })
-);
+});
 
 app.use('/api/invoices', invoiceRouter);
 
